@@ -17,6 +17,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // Listen for activity events
   onActivityDetected: (callback) => ipcRenderer.on('activity-detected', callback),
   onWellnessReminder: (callback) => ipcRenderer.on('wellness-reminder', callback),
+  onCursorVelocity: (callback) => ipcRenderer.on('cursor-velocity', callback),
   
   // Remove listeners
   removeAllListeners: (channel) => ipcRenderer.removeAllListeners(channel)

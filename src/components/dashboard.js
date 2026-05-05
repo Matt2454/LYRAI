@@ -149,6 +149,44 @@ class Dashboard {
         
         // Update AI insight based on state
         this.updateAIInsight(state, metrics);
+        
+        // Add special handling for Frenetic state
+        if (state === 'Frenetic') {
+            this.handleFreneticState();
+        }
+    }
+
+    handleFreneticState() {
+        // Add visual emphasis for frenetic state
+        const statusCard = document.querySelector('.status-card');
+        if (statusCard) {
+            statusCard.style.background = 'rgba(255, 180, 50, 0.1)';
+            statusCard.style.borderColor = 'rgba(255, 180, 50, 0.2)';
+        }
+        
+        // Update breath indicator to amber
+        const breathIndicator = document.querySelector('.breath-indicator');
+        if (breathIndicator) {
+            breathIndicator.style.background = 'radial-gradient(circle, rgba(255, 180, 50, 0.4) 0%, transparent 70%)';
+        }
+        
+        // Reset after 30 seconds
+        setTimeout(() => {
+            this.resetFreneticStyling();
+        }, 30000);
+    }
+
+    resetFreneticStyling() {
+        const statusCard = document.querySelector('.status-card');
+        if (statusCard) {
+            statusCard.style.background = 'rgba(255, 255, 255, 0.06)';
+            statusCard.style.borderColor = 'rgba(255, 255, 255, 0.15)';
+        }
+        
+        const breathIndicator = document.querySelector('.breath-indicator');
+        if (breathIndicator) {
+            breathIndicator.style.background = 'radial-gradient(circle, rgba(100, 200, 255, 0.3) 0%, transparent 70%)';
+        }
     }
 
     updateAIInsight(state, metrics) {
@@ -174,6 +212,12 @@ class Dashboard {
                     "Momento di riflessione, prenditi una pausa.",
                     "Rallenta un po', il cervello ha bisogno di riposo.",
                     "Pausa intelligente, ricarica le energie."
+                ],
+                'Frenetic': [
+                    "Respiro profondo. Il cursore corre troppo, tu vai con calma.",
+                    "Rallenta il ritmo, il cervello ha bisogno di pace.",
+                    "Fermati un attimo, respira e ricomincia lentamente.",
+                    "Troppo fretta! Prenditi una pausa consapevole."
                 ]
             };
             

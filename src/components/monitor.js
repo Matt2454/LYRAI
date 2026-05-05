@@ -15,6 +15,20 @@ class ActivityMonitor {
         this.mouseMovementsPerSecond = 0;
         this.currentState = 'Reflecting';
         
+        // Cursor velocity tracking
+        this.cursorVelocities = [];
+        this.cursorVelocityPerSecond = 0;
+        this.lastCursorTime = Date.now();
+        
+        // Frenetic state detection
+        this.freneticSamples = [];
+        this.freneticThresholds = {
+            cursorVelocity: 500,  // pixels per second
+            keystrokeFreq: 8,     // keystrokes per second
+            duration: 15000,      // 15 seconds
+            confirmationCount: 10  // number of samples to confirm
+        };
+        
         // Activity thresholds
         this.thresholds = {
             deepFlow: { keystrokes: 5, mouseMovements: 100 },
@@ -53,6 +67,12 @@ class ActivityMonitor {
                 "Rallenta un po', il cervello ha bisogno di riposo.",
                 "Pausa intelligente, ricarica le energie.",
                 "Respira profondamente e ricomincia dopo."
+            ],
+            frenetic: [
+                "Respiro profondo. Il cursore corre troppo, tu vai con calma.",
+                "Rallenta il ritmo, il cervello ha bisogno di pace.",
+                "Fermati un attimo, respira e ricomincia lentamente.",
+                "Troppo fretta! Prenditi una pausa consapevole."
             ]
         };
         
@@ -61,6 +81,7 @@ class ActivityMonitor {
 
     init() {
         this.setupActivityDetection();
+        this.setupCursorVelocityTracking();
         this.startMonitoring();
     }
 
@@ -93,6 +114,109 @@ class ActivityMonitor {
         
         // Start activity calculation loop
         this.startActivityCalculation();
+    }
+
+    setupCursorVelocityTracking() {
+        // Listen for cursor velocity events from main process
+        if (window.electronAPI) {
+            window.electronAPI.onCursorVelocity((event, data) => {
+                this.handleCursorVelocity(data);
+            });
+        }
+    }
+
+    handleCursorVelocity(data) {
+        const { velocity, position, timestamp } = data;
+        
+        // Store velocity data
+        this.cursorVelocities.push({ velocity, timestamp });
+        
+        // Keep only last 5 seconds of data
+        const fiveSecondsAgo = Date.now() - 5000;
+        this.cursorVelocities = this.cursorVelocities.filter(v => v.timestamp > fiveSecondsAgo);
+        
+        // Calculate average velocity per second
+        this.updateCursorVelocityMetrics();
+        
+        // Check for frenetic activity
+        this.checkFreneticActivity(velocity);
+    }
+
+    updateCursorVelocityMetrics() {
+        const now = Date.now();
+        const oneSecondAgo = now - 1000;
+        
+        // Get velocities from last second
+        const recentVelocities = this.cursorVelocities.filter(v => v.timestamp > oneSecondAgo);
+        
+        if (recentVelocities.length > 0) {
+            // Calculate average velocity
+            const totalVelocity = recentVelocities.reduce((sum, v) => sum + v.velocity, 0);
+            this.cursorVelocityPerSecond = totalVelocity / recentVelocities.length;
+        } else {
+            this.cursorVelocityPerSecond = 0;
+        }
+    }
+
+    checkFreneticActivity(cursorVelocity) {
+        const now = Date.now();
+        
+        // Check if current activity exceeds frenetic thresholds
+        const isFreneticCursor = cursorVelocity > this.freneticThresholds.cursorVelocity;
+        const isFreneticKeystrokes = this.keystrokesPerSecond > this.freneticThresholds.keystrokeFreq;
+        
+        if (isFreneticCursor || isFreneticKeystrokes) {
+            // Add to frenetic samples
+            this.freneticSamples.push({
+                timestamp: now,
+                cursorVelocity: this.cursorVelocityPerSecond,
+                keystrokeFreq: this.keystrokesPerSecond
+            });
+            
+            // Keep only samples from last 15 seconds
+            const fifteenSecondsAgo = now - this.freneticThresholds.duration;
+            this.freneticSamples = this.freneticSamples.filter(s => s.timestamp > fifteenSecondsAgo);
+            
+            // Check if we have enough samples to confirm frenetic state
+            if (this.freneticSamples.length >= this.freneticThresholds.confirmationCount) {
+                this.activateFreneticState();
+            }
+        } else {
+            // Gradually reduce frenetic samples when activity is normal
+            if (this.freneticSamples.length > 0) {
+                this.freneticSamples = this.freneticSamples.slice(-Math.floor(this.freneticThresholds.confirmationCount * 0.8));
+            }
+        }
+    }
+
+    activateFreneticState() {
+        if (this.currentState !== 'Frenetic') {
+            const oldState = this.currentState;
+            this.currentState = 'Frenetic';
+            
+            // Trigger state change event
+            this.onStateChange(oldState, 'Frenetic');
+            
+            // Auto-exit frenetic state after 30 seconds if activity normalizes
+            setTimeout(() => {
+                if (this.currentState === 'Frenetic') {
+                    this.reassessNormalState();
+                }
+            }, 30000);
+        }
+    }
+
+    reassessNormalState() {
+        // Check if activity has returned to normal levels
+        const recentSamples = this.freneticSamples.slice(-5); // Check last 5 samples
+        const avgCursorVelocity = recentSamples.reduce((sum, s) => sum + s.cursorVelocity, 0) / recentSamples.length;
+        const avgKeystrokeFreq = recentSamples.reduce((sum, s) => sum + s.keystrokeFreq, 0) / recentSamples.length;
+        
+        if (avgCursorVelocity < this.freneticThresholds.cursorVelocity * 0.7 && 
+            avgKeystrokeFreq < this.freneticThresholds.keystrokeFreq * 0.7) {
+            // Return to normal state assessment
+            this.updateActivityState();
+        }
     }
 
     trackMouseMovement(e) {
@@ -146,6 +270,11 @@ class ActivityMonitor {
     updateActivityState() {
         const oldState = this.currentState;
         
+        // Don't override Frenetic state unless explicitly reassessing
+        if (this.currentState === 'Frenetic') {
+            return;
+        }
+        
         if (this.keystrokesPerSecond >= this.thresholds.deepFlow.keystrokes || 
             this.mouseMovementsPerSecond >= this.thresholds.deepFlow.mouseMovements) {
             this.currentState = 'Deep Flow';
@@ -174,12 +303,14 @@ class ActivityMonitor {
         return {
             keystrokesPerSecond: this.keystrokesPerSecond,
             mouseMovementsPerSecond: this.mouseMovementsPerSecond,
+            cursorVelocityPerSecond: this.cursorVelocityPerSecond,
             currentState: this.currentState
         };
     }
 
     getAIInsight() {
-        const insights = this.aiInsights[this.currentState.toLowerCase()] || this.aiInsights.reflecting;
+        const stateKey = this.currentState.toLowerCase();
+        const insights = this.aiInsights[stateKey] || this.aiInsights.reflecting;
         return insights[Math.floor(Math.random() * insights.length)];
     }
 
@@ -413,5 +544,6 @@ class ActivityMonitor {
 
 // Initialize activity monitor
 document.addEventListener('DOMContentLoaded', () => {
-    new ActivityMonitor();
+    window.activityMonitor = new ActivityMonitor();
+    console.log('Activity monitor initialized with cursor velocity tracking');
 });

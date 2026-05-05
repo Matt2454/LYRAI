@@ -271,6 +271,13 @@ class LyraiRenderer {
 // Initialize when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
     new LyraiRenderer();
+    
+    // Make activity monitor globally accessible
+    setTimeout(() => {
+        if (window.activityMonitor) {
+            console.log('Activity monitor initialized and accessible');
+        }
+    }, 1000);
 });
 
 // Handle window resize for responsive behavior

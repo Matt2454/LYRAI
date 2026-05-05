@@ -94,7 +94,61 @@ function createWindow() {
     
     // Ensure pure transparency
     mainWindow.setBackgroundColor('#00000000');
+    
+    // Start cursor position tracking
+    startCursorTracking(mainWindow);
   });
+}
+
+// Cursor position tracking system
+let cursorTrackingInterval = null;
+let lastCursorPos = { x: 0, y: 0 };
+let cursorVelocity = 0;
+
+function startCursorTracking(window) {
+  // Initialize cursor position
+  try {
+    lastCursorPos = screen.getCursorScreenPoint();
+  } catch (error) {
+    console.log('Could not get initial cursor position');
+  }
+  
+  // Track cursor position every 100ms
+  cursorTrackingInterval = setInterval(() => {
+    try {
+      const currentPos = screen.getCursorScreenPoint();
+      const velocity = calculateCursorVelocity(currentPos, lastCursorPos);
+      
+      // Send velocity to renderer process
+      window.webContents.send('cursor-velocity', {
+        velocity: velocity,
+        position: currentPos,
+        timestamp: Date.now()
+      });
+      
+      lastCursorPos = currentPos;
+      cursorVelocity = velocity;
+    } catch (error) {
+      // Silently handle errors (cursor might be outside screen bounds)
+    }
+  }, 100); // 100ms sampling interval
+}
+
+function calculateCursorVelocity(currentPos, lastPos) {
+  // Simple Manhattan distance calculation (CPU efficient)
+  const dx = Math.abs(currentPos.x - lastPos.x);
+  const dy = Math.abs(currentPos.y - lastPos.y);
+  const distance = dx + dy;
+  
+  // Convert to pixels per second (100ms interval)
+  return distance * 10; // Multiply by 10 since we sample every 100ms
+}
+
+function stopCursorTracking() {
+  if (cursorTrackingInterval) {
+    clearInterval(cursorTrackingInterval);
+    cursorTrackingInterval = null;
+  }
 }
 
 // App event handlers
