@@ -1,0 +1,70 @@
+{
+  "app": {
+    "name": "Lyrai",
+    "version": "1.0.0",
+    "window": {
+      "width": 120,
+      "height": 120,
+      "expandedWidth": 280,
+      "expandedHeight": 160,
+      "cornerPosition": "top-right",
+      "padding": 20
+    }
+  },
+  "monitoring": {
+    "workSessionThreshold": 1800000,
+    "checkInterval": 30000,
+    "inactivityThreshold": 5000,
+    "autoHideDelay": 8000
+  },
+  "animations": {
+    "breathDuration": 2500,
+    "liquidTransitionDuration": 600,
+    "messageFadeInDuration": 400,
+    "hoverScale": 1.05,
+    "expandedScale": 1.0
+  },
+  "appearance": {
+    "borderRadius": {
+      "normal": 24,
+      "hover": 28,
+      "expanded": 32
+    },
+    "glassmorphism": {
+      "backgroundOpacity": 0.08,
+      "borderOpacity": 0.2,
+      "blurAmount": 20
+    },
+    "colors": {
+      "primary": "rgba(100, 200, 255, 0.3)",
+      "secondary": "rgba(150, 100, 255, 0.4)",
+      "accent": "rgba(255, 150, 100, 0.4)",
+      "success": "rgba(100, 255, 150, 0.4)"
+    }
+  },
+  "wellness": {
+    "messages": [
+      "Did you drink water in the last 30 minutes?",
+      "Time to stretch your shoulders and neck",
+      "Remember to blink and rest your eyes",
+      "How about a quick walk around the room?",
+      "Take a deep breath and relax your shoulders",
+      "Time to adjust your posture",
+      "Have you looked away from the screen recently?",
+      "Consider a quick mindfulness moment"
+    ],
+    "enableCustomMessages": false,
+    "customMessages": []
+  },
+  "performance": {
+    "enableOptimizations": true,
+    "reduceFrequencyOnInactivity": true,
+    "maxCPUUsage": 1.0,
+    "maxRAMUsage": 50
+  },
+  "debug": {
+    "enableDevTools": false,
+    "logLevel": "info",
+    "showActivityLogs": false
+  }
+}

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lyrai - Ambient Wellness</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* San Francisco font fallback stack */
+        @font-face {
+            font-family: 'San Francisco';
+            src: local('SF Pro Display'), local('SF Pro Text'), local('Helvetica Neue'), local('Helvetica'), local('Arial'), sans-serif;
+            font-weight: 300;
+        }
+        @font-face {
+            font-family: 'San Francisco';
+            src: local('SF Pro Display'), local('SF Pro Text'), local('Helvetica Neue'), local('Helvetica'), local('Arial'), sans-serif;
+            font-weight: 400;
+        }
+        @font-face {
+            font-family: 'San Francisco';
+            src: local('SF Pro Display'), local('SF Pro Text'), local('Helvetica Neue'), local('Helvetica'), local('Arial'), sans-serif;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div id="lyrai-container" class="lyrai-container">
+        <div id="lyrai-core" class="lyrai-core">
+            <!-- Squircle state content -->
+            <div class="squircle-content">
+                <div class="breath-indicator"></div>
+            </div>
+            
+            <!-- Dashboard state content (hidden by default) -->
+            <div id="dashboard-content" class="dashboard-content">
+                <div class="dashboard-header">
+                    <div id="greeting" class="greeting">Hey, User</div>
+                </div>
+                
+                <div class="dashboard-body">
+                    <div class="status-card">
+                        <div class="status-label">Stato:</div>
+                        <div id="current-state" class="status-value">Reflecting</div>
+                    </div>
+                    
+                    <div class="ai-insight-card">
+                        <div id="ai-insight" class="ai-insight">
+                            Stai digitando velocemente, cerca di non curvare la schiena.
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="dashboard-footer">
+                    <div class="clock-weather-widget">
+                        <div id="current-time" class="current-time">00:00</div>
+                        <div class="weather-placeholder">
+                            <div class="weather-icon">☀️</div>
+                            <div class="weather-temp">22°C</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Legacy wellness message container -->
+            <div id="message-container" class="message-container">
+                <div id="wellness-message" class="wellness-message"></div>
+            </div>
+        </div>
+        <div class="glow-effect"></div>
+    </div>
+
+    <script src="renderer.js"></script>
+    <script src="components/squircle.js"></script>
+    <script src="components/monitor.js"></script>
+    <script src="components/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+{
+  "name": "lyrai",
+  "version": "1.0.0",
+  "description": "A revolutionary ambient wellness interface for Windows",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "build": "electron-builder",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "wellness",
+    "ambient",
+    "productivity",
+    "health",
+    "electron",
+    "desktop"
+  ],
+  "author": "Lyrai Team",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.0.0"
+  },
+  "dependencies": {
+    "@electron/remote": "^2.0.0"
+  },
+  "build": {
+    "appId": "com.lyrai.app",
+    "productName": "Lyrai",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}
