@@ -23,7 +23,7 @@ function createWindow() {
     y: y,
     frame: false,
     transparent: true,
-    alwaysOnTop: true,
+    alwaysOnTop: true, // Higher level always on top
     skipTaskbar: true,
     resizable: false,
     show: false, // Don't show until ready to prevent flickering
@@ -57,16 +57,17 @@ function createWindow() {
     mainWindow.webContents.openDevTools({ mode: 'detach' });
   }
 
-  // Make the window click-through when not hovering
-  mainWindow.setIgnoreMouseEvents(true, { forward: true });
+  // Don't ignore mouse events - ensure clicks are captured
+  mainWindow.setIgnoreMouseEvents(false);
   
-  // Handle window focus
+  // Handle window focus - ensure events are always captured
   mainWindow.on('focus', () => {
     mainWindow.setIgnoreMouseEvents(false);
   });
 
   mainWindow.on('blur', () => {
-    mainWindow.setIgnoreMouseEvents(true, { forward: true });
+    // Still capture events even when not focused
+    mainWindow.setIgnoreMouseEvents(false);
   });
 
   // Handle window resizing for dashboard

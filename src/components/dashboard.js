@@ -14,6 +14,7 @@ class Dashboard {
         this.currentState = document.getElementById('current-state');
         this.aiInsight = document.getElementById('ai-insight');
         this.currentTime = document.getElementById('current-time');
+        this.closeButton = document.getElementById('close-button');
         
         this.init();
     }
@@ -31,6 +32,14 @@ class Dashboard {
             e.stopPropagation();
             this.toggleDashboard();
         });
+
+        // Close button click
+        if (this.closeButton) {
+            this.closeButton.addEventListener('click', (e) => {
+                e.stopPropagation();
+                this.collapseDashboard();
+            });
+        }
 
         // Click outside to collapse
         document.addEventListener('click', (e) => {
@@ -68,18 +77,29 @@ class Dashboard {
         this.container.classList.add('dashboard');
         this.container.classList.remove('expanded');
         
-        // Hide squircle content and show dashboard
-        setTimeout(() => {
-            this.squircleContent.style.display = 'none';
-            this.dashboardContent.style.display = 'flex';
-            
-            // Fade in dashboard content
-            setTimeout(() => {
-                this.dashboardContent.style.opacity = '1';
-            }, 50);
-        }, 300);
+        console.log('Expanding dashboard - adding dashboard class');
         
-        // Update window size (will be handled by main process in future)
+        // Hide squircle content and show dashboard with scale pop effect
+        setTimeout(() => {
+            if (this.squircleContent) {
+                this.squircleContent.style.display = 'none';
+            }
+            if (this.dashboardContent) {
+                this.dashboardContent.style.display = 'flex';
+                
+                // Apply enhanced scale pop effect
+                this.dashboardContent.style.transform = 'scale(0.8) translateY(20px)';
+                this.dashboardContent.style.opacity = '0';
+                
+                // Trigger the enhanced pop animation
+                setTimeout(() => {
+                    this.dashboardContent.style.transform = 'scale(1) translateY(0)';
+                    this.dashboardContent.style.opacity = '1';
+                }, 50);
+            }
+        }, 100); // Reduced delay for smoother animation
+        
+        // Update window size (will be handled by main process)
         this.updateWindowSize();
         
         // Update content
@@ -89,13 +109,21 @@ class Dashboard {
     collapseDashboard() {
         this.isExpanded = false;
         
+        console.log('Collapsing dashboard - removing dashboard class');
+        
         // Fade out dashboard content
-        this.dashboardContent.style.opacity = '0';
+        if (this.dashboardContent) {
+            this.dashboardContent.style.opacity = '0';
+        }
         
         setTimeout(() => {
             // Hide dashboard and show squircle
-            this.dashboardContent.style.display = 'none';
-            this.squircleContent.style.display = 'flex';
+            if (this.dashboardContent) {
+                this.dashboardContent.style.display = 'none';
+            }
+            if (this.squircleContent) {
+                this.squircleContent.style.display = 'flex';
+            }
             
             // Remove dashboard class
             this.container.classList.remove('dashboard');
@@ -132,11 +160,11 @@ class Dashboard {
         let greeting = 'Hey';
         
         if (hour < 12) {
-            greeting = 'Buongiorno';
+            greeting = 'Good morning';
         } else if (hour < 18) {
-            greeting = 'Buon pomeriggio';
+            greeting = 'Good afternoon';
         } else {
-            greeting = 'Buonasera';
+            greeting = 'Good evening';
         }
         
         this.greeting.textContent = `${greeting}, ${this.userName}`;
@@ -199,25 +227,25 @@ class Dashboard {
             // Fallback insights based on state
             const insights = {
                 'Deep Flow': [
-                    "Stai lavorando sodo, ricordati di respirare.",
-                    "Concentrazione intensa! Fai una pausa tra 5 minuti.",
-                    "Produttività elevata, mantieni questa energia."
+                    "You're working hard, remember to breathe.",
+                    "Intense concentration! Take a break in 5 minutes.",
+                    "High productivity, maintain this energy."
                 ],
                 'Active': [
-                    "Buon ritmo di lavoro, continua così!",
-                    "Attività costante, stai facendo progressi.",
-                    "Lavoro equilibrato, mantieni questo ritmo."
+                    "Good work pace, keep it up!",
+                    "Steady activity, you are making progress!",
+                    "Balanced work, maintain this rhythm."
                 ],
                 'Reflecting': [
-                    "Momento di riflessione, prenditi una pausa.",
-                    "Rallenta un po', il cervello ha bisogno di riposo.",
-                    "Pausa intelligente, ricarica le energie."
+                    "Reflection moment, take a break.",
+                    "Slow down a bit, your brain needs rest.",
+                    "Smart pause, recharge your energy."
                 ],
                 'Frenetic': [
-                    "Respiro profondo. Il cursore corre troppo, tu vai con calma.",
-                    "Rallenta il ritmo, il cervello ha bisogno di pace.",
-                    "Fermati un attimo, respira e ricomincia lentamente.",
-                    "Troppo fretta! Prenditi una pausa consapevole."
+                    "Deep breath. The cursor is racing, take it slow.",
+                    "Slow down your pace, your brain needs peace.",
+                    "Stop for a moment, breathe and restart slowly.",
+                    "Too much hurry! Take a mindful break."
                 ]
             };
             

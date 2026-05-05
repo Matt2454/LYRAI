@@ -40,7 +40,7 @@ class ActivityMonitor {
         this.wellnessMessages = [
             "Did you drink water in the last 30 minutes?",
             "Time to stretch your shoulders and neck",
-            "Remember to blink and rest your eyes",
+            "Remember to rest your eyes",
             "How about a quick walk around the room?",
             "Take a deep breath and relax your shoulders",
             "Time to adjust your posture",
@@ -51,28 +51,28 @@ class ActivityMonitor {
         // AI insights based on activity
         this.aiInsights = {
             deepFlow: [
-                "Stai lavorando sodo, ricordati di respirare.",
-                "Concentrazione intensa! Fai una pausa tra 5 minuti.",
-                "Produttività elevata, mantieni questa energia.",
-                "Sei in uno stato di flow profondo, eccellente!"
+                "You're working hard, remember to breathe.",
+                "Intense concentration! Take a break in 5 minutes.",
+                "High productivity, maintain this energy.",
+                "You're in a deep flow state, excellent!"
             ],
             active: [
-                "Buon ritmo di lavoro, continua così!",
-                "Attività costante, stai facendo progressi.",
-                "Lavoro equilibrato, mantieni questo ritmo.",
-                "Produttività stabile, ottimo andamento."
+                "Good work pace, keep it up!",
+                "Steady activity, you are making progress!",
+                "Balanced work, maintain this rhythm.",
+                "Stable productivity, great progress."
             ],
             reflecting: [
-                "Momento di riflessione, prenditi una pausa.",
-                "Rallenta un po', il cervello ha bisogno di riposo.",
-                "Pausa intelligente, ricarica le energie.",
-                "Respira profondamente e ricomincia dopo."
+                "Reflection moment, take a break.",
+                "Slow down a bit, your brain needs rest.",
+                "Smart pause, recharge your energy.",
+                "Breathe deeply and start again."
             ],
             frenetic: [
-                "Respiro profondo. Il cursore corre troppo, tu vai con calma.",
-                "Rallenta il ritmo, il cervello ha bisogno di pace.",
-                "Fermati un attimo, respira e ricomincia lentamente.",
-                "Troppo fretta! Prenditi una pausa consapevole."
+                "Deep breath. The cursor is racing, take it slow.",
+                "Slow down your pace, your brain needs peace.",
+                "Stop for a moment, breathe and restart slowly.",
+                "Too much hurry! Take a mindful break."
             ]
         };
         
